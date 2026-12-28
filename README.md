@@ -62,8 +62,8 @@ Every command works from any folder inside the repository. `rom` is a short alia
 | `romyko new <table> <name> "<title>"` | a new row: proposed, stamped from the clock, every required field and section in place. `field=value` sets a field. New minutes are closed and start with the questions the last session left open |
 | `romyko set <table/row> field=value` | change a field, checked against the schema. `status=closed` is refused while something upstream is open |
 | `romyko link <upstream> <downstream>` | join two rows, both sides written, refused if it would close a circle. `romyko unlink` undoes it |
-| `romyko rename <table/row> <name>` | rename a row, and every reference follows. A closed row keeps its name |
-| `romyko remove <table/row>` | delete a row and every reference to it. A closed row is never removed |
+| `romyko rename <table/row> <name>` | rename a row, and every reference follows. An activity a commit names keeps its name, whatever its status |
+| `romyko remove <table/row>` | delete a row and every reference to it. A closed row, or an activity a commit names, is never removed |
 | `romyko diagram` | redraw `diagrams/architecture.md`: every part of the end state as Mermaid, coloured by status |
 | `romyko state [--on <date>]` | which parts were closed on a day, replayed from git, because a row's own stamps can be typed by hand |
 | `romyko measure` | throughput paired with stability over the row history: parts closed a week, lead time, parts and decisions undone within a month, each with its sample and interval |
@@ -87,7 +87,7 @@ An activity closes when its work is done. The part it delivers then shows in `ro
 | A part that is open or being built has work the founder agreed to | checker. Proposed work does not count |
 | A closed goal has something upstream | checker |
 | A closed part has a proof, and the proof passes | checker, then `romyko prove` |
-| A commit names an activity that is agreed and not long closed | `commit-msg` hook. The message is read by `romyko`, never by the shell. A closed activity is refused once it was closed in the last two commits, so the closing commit can be amended and one more commit can still name it. A merge commit needs the line like any other |
+| A commit names an activity that is agreed and not long closed | `commit-msg` hook. The message is read by `romyko`, never by the shell. A closed activity is refused once it closed more than two commits back, so the closing commit can be amended, the first commit of a repository included, and one more commit can still name it. A merge commit needs the line like any other |
 | A commit passes the checks, and is the tree that was checked | `pre-commit` hook. A project's own `make check` runs after the control plane's and cannot replace it |
 | A clone has its gate from the first `romyko` command run in it | every command switches the hooks on. Before that, nothing does |
 | The control plane sits at the top of the repository | `romyko init` refuses anywhere else, and `romyko check` fails if it was moved |

@@ -139,19 +139,20 @@ class App:
             return f"there is no activity {name}"
         if row.status == "proposed":
             return f"{name} is only proposed"
-        # An amended commit is compared with itself at HEAD, so the commit before is asked as well. That lets one
-        # more commit through after the closing one, which the README says.
-        if row.status == "closed" and self.was_closed(name, "HEAD") and self.was_closed(name, "HEAD~1", True):
+        # The window is two commits: the one that closed it, which may be amended, and one after. An amended
+        # commit is compared with itself at HEAD, so the commit before is asked as well. With no commit before,
+        # nothing closed it earlier than HEAD, so the first commit of a repository can be amended like any other.
+        if row.status == "closed" and self.was_closed(name, "HEAD") and self.was_closed(name, "HEAD~1"):
             return f"{name} was closed before this commit"
         return ""
 
     def git(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(["git", *arguments], cwd=self.root, check=False, capture_output=True, text=True)
 
-    def was_closed(self, name: str, revision: str, without: bool = False) -> bool:
-        """`without` is the answer when there is no such commit, which is the case for the second one ever made."""
+    def was_closed(self, name: str, revision: str) -> bool:
+        """A commit that is not there closed nothing, so the answer for it is no."""
         if self.git("rev-parse", "--verify", "--quiet", revision).returncode:
-            return without
+            return False
         shown = self.git("show", f"{revision}:db/activities/{name}.md")
         parts = shown.stdout.split("---")
         return shown.returncode == 0 and len(parts) > 2 and (yaml.safe_load(parts[1]) or {}).get("status") == "closed"

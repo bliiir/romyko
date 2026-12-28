@@ -75,12 +75,25 @@ def test_a_commit_without_an_agreed_activity_is_refused(repository: Path, messag
 
 
 def test_work_cannot_be_filed_under_an_activity_that_was_closed_before(repository: Path) -> None:
+    """Two commits back is before. The window is the closing commit and one after it, and no further."""
     assert commit(repository, NAMED) == "accepted"
+    (repository / "one.txt").touch()
+    git(repository, "add", "-A")
+    assert commit(repository, "work\n\nActivity: set-up-control-plane") == "accepted"
     (repository / "later.txt").touch()
     git(repository, "add", "-A")
     assert "set-up-control-plane was closed before this commit" in commit(
         repository, "work\n\nActivity: set-up-control-plane"
     )
+
+
+def test_the_first_commit_of_a_repository_can_be_amended(repository: Path) -> None:
+    """There is no commit before it, so nothing closed the activity earlier than the commit being rewritten."""
+    assert commit(repository, "start\n\nActivity: set-up-control-plane") == "accepted"
+    assert git(repository, "rev-list", "--count", "HEAD").stdout.strip() == "1"
+    amended = git(repository, "commit", "--amend", "-m", "start, reworded\n\nActivity: set-up-control-plane")
+    assert amended.returncode == 0, amended.stderr
+    assert git(repository, "rev-list", "--count", "HEAD").stdout.strip() == "1"
 
 
 def test_proposed_is_seen_however_the_row_writes_it(repository: Path) -> None:
@@ -175,6 +188,13 @@ def test_nothing_written_on_an_activity_line_acts_as_anything_but_a_name(reposit
     assert said != "accepted" and "commit refused: there is no activity" in said
 
 
-def test_a_closed_activity_keeps_its_name(repository: Path) -> None:
-    assert main(["rename", "activities/set-up-control-plane", "again", "--root", str(repository)]) == 1
-    assert (repository / "db/activities/set-up-control-plane.md").is_file()
+def test_a_name_a_commit_holds_stays_however_the_row_is_set(repository: Path) -> None:
+    """A status can be set back by hand, so the refusal reads git instead: a commit message cannot be undone."""
+    assert main(["rename", "activities/idea", "notion", "--root", str(repository)]) == 0
+    git(repository, "add", "-A")
+    assert commit(repository, "work\n\nActivity: describe-end-state") == "accepted"
+    for verb in (["rename", "activities/describe-end-state", "later"], ["remove", "activities/describe-end-state"]):
+        assert main([*verb, "--root", str(repository)]) == 1
+    assert main(["set", "activities/describe-end-state", "status=open", "--root", str(repository)]) == 0
+    assert main(["rename", "activities/describe-end-state", "later", "--root", str(repository)]) == 1
+    assert (repository / "db/activities/describe-end-state.md").is_file()

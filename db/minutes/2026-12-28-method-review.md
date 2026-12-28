@@ -2,6 +2,8 @@
 title: "What the earlier project's real work says about the method"
 status: "closed"
 downstream:
+  - activities/a-committed-name-stays.md
+  - activities/amend-the-first-commit.md
   - activities/measure-the-method.md
   - activities/one-diagram.md
   - activities/proofs-run-at-once.md
@@ -12,7 +14,7 @@ downstream:
   - decisions/the-method-is-measured.md
 held: "2026-12-28"
 created: "2026-12-28T20:02:11"
-modified: "2026-12-28T20:52:38"
+modified: "2026-12-28T21:04:16"
 ---
 
 ## Discussed
@@ -36,9 +38,9 @@ modified: "2026-12-28T20:52:38"
 
 - This repository has no commits, so every figure `romyko measure` prints says it has no history. Nothing can be read from the measure until the work is committed.
 - Lead time counts a row written as closed in one edit as censored rather than fast. Most rows here are written that way.
-- `romyko rename` refuses a closed row, but setting it back to open, renaming it and closing it again does the same thing with the tool's blessing. Either the refusal means something or it does not; this minute was renamed through that hole.
+- `romyko rename` refused a closed row, but setting it back to open, renaming it and closing it again did the same thing with the tool's blessing. This minute was renamed through that hole. Settled under `activities/a-committed-name-stays.md`: the refusal now reads git rather than a status, so an activity a commit names keeps its name whatever the row says, and a closed row no commit names can be renamed, because nothing outside db/ cites it.
 - A force-push leaves the commit it replaced on the remote, reachable by its id until the host collects it. Deleting and recreating the repository is the only certain way, and it needs a scope the founder has not granted.
-- The gate cannot tell an amendment of the first commit from the second commit after it. Both see the activity closed at HEAD and no HEAD~1, and the gate reads both as closed before this commit. The README says the closing commit can be amended, which is not true of the first one. Rewriting it named only the activity that did the rewriting.
+- The gate could not tell an amendment of the first commit from the second commit after it. Both see the activity closed at HEAD and no HEAD~1, and the gate read both as closed before this commit, so the README's promise that the closing commit can be amended did not hold for the first one. Rewriting it named only the activity that did the rewriting. Settled under `activities/amend-the-first-commit.md`: a commit that is not there closed nothing, so a missing HEAD~1 now answers no. The second commit of a repository may name what the first one closed, which is the same window every other commit gets.
 - Five rules were assumed while building and are not the founder's yet. See `activities/settle-open-rules.md`.
 - An agent can still edit a row out of proposed by hand, and `git commit --no-verify` skips both hooks. Both have a proposed activity.
 - The package is not published, so a project installs it from this folder.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -105,6 +106,25 @@ def replace(database: Database, rows: dict[str, dict[str, Any]], old: str, new: 
     return changed
 
 
+def committed(db: Path, row: str) -> bool:
+    """Whether a commit names this activity.
+
+    A status can be set back by hand, so refusing on one refuses nothing. A commit message cannot be
+    changed once it is shared, and `Activity:` is the only place outside db/ that holds a row's name.
+    """
+    table, _, name = row.partition("/")
+    if table != "activities":
+        return False
+    found = subprocess.run(
+        ["git", "log", "-E", "--format=%H", f"--grep=^Activity: {name.removesuffix('.md')}$"],
+        cwd=db.parent,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return bool(found.stdout.strip())
+
+
 def rename(db: Path, row: str, name: str) -> str:
     old = row_id(db, row)
     new = row_id(db, f"{old.split('/')[0]}/{name.split('/')[-1]}")
@@ -114,8 +134,8 @@ def rename(db: Path, row: str, name: str) -> str:
         raise FileNotFoundError(f"{old} does not exist")
     if (db / new).exists():
         raise FileExistsError(f"{new} is already there")
-    if rows[old].get("status") == "closed":
-        raise ValueError(f"{old} is closed, and a closed row keeps its name")
+    if committed(db, old):
+        raise ValueError(f"{old} is named by a commit, and a name a commit holds stays")
     (db / old).rename(db / new)
     return f"{old} is now {new}, and {replace(Database(str(db)), rows, old, new)} rows that referred to it follow"
 
@@ -126,6 +146,8 @@ def remove(db: Path, row: str) -> str:
     rows = every(database, db)
     if old not in rows:
         raise FileNotFoundError(f"{old} does not exist")
+    if committed(db, old):
+        raise ValueError(f"{old} is named by a commit, and a row a commit names stays")
     if rows[old].get("status") == "closed":
         raise ValueError(f"{old} is closed, and a closed row stays. Give it a Dropped section that says why instead")
     (db / old).unlink()
