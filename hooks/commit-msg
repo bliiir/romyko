@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refuses a commit that names no activity, or one that does not exist, is not agreed, or was closed before.
+command -v romyko >/dev/null || { echo "commit refused: romyko is not on PATH. Install the romyko package as a tool." >&2; exit 1; }
+# The message is read by the command and never by the shell, so nothing written in it can act as an option.
+romyko agreed --message "$1"

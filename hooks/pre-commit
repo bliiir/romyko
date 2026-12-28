@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuses a commit that fails the checks, or that differs from the files being checked.
+command -v romyko >/dev/null || { echo "commit refused: romyko is not on PATH. Install the romyko package as a tool." >&2; exit 1; }
+if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  echo "commit refused: some changes are not staged, so the check would not match the commit" >&2
+  exit 1
+fi
+# The control plane's checks always run. A project's own `make check` runs after them.
+checks="romyko check && romyko prove"
+if [ -f Makefile ] && grep -q '^check:' Makefile; then checks="$checks && make check"; fi
+# Git points hooks at its own repository; tests that make their own repositories must not inherit that.
+env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX sh -c "$checks" || { echo "commit refused: the checks failed" >&2; exit 1; }
