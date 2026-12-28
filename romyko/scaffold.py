@@ -56,7 +56,7 @@ TABLES: dict[str, tuple[str, tuple[tuple[str, bool], ...], str]] = {
     "decisions": (
         FIELD.format(name="decided", type="date", required="true"),
         (("Decision", True), ("Why", False)),
-        "Every decision about the project. These are the rules. A decision is in force while it is closed and has no `Dropped` section.\n\nA changed decision is a new row with the old one in `upstream`. The old row gets a `Dropped` reason and its text is left alone. Why is left out when no reason was given.",
+        "Every decision about the project. These are the rules. A decision is in force while it is closed and has no `Dropped` section.\n\nA changed decision is a new row with the old one in `upstream`. The old row gets a `Dropped` reason and its text is left alone. Why is left out when no reason was given, and holds who agreed and when they were asked. Decision is one paragraph: `romyko rules` prints the whole rule book one rule to a line.",
     ),
     "minutes": (
         FIELD.format(name="held", type="date", required="true"),

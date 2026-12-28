@@ -9,12 +9,18 @@ downstream:
   - activities/proofs-run-at-once.md
   - activities/refuse-an-unlinked-part.md
   - activities/say-how-to-install-mdql.md
+  - activities/settle-open-rules.md
   - activities/state-at-any-date.md
+  - decisions/a-decision-is-upstream-of-what-it-binds.md
+  - decisions/a-group-waits-for-its-parts.md
+  - decisions/a-minute-is-upstream-of-what-came-out-of-it.md
+  - decisions/acting-links-stay-separate.md
+  - decisions/dropped-not-a-sixth-status.md
   - decisions/one-diagram-every-part.md
   - decisions/the-method-is-measured.md
 held: "2026-12-28"
 created: "2026-12-28T20:02:11"
-modified: "2026-12-28T21:04:16"
+modified: "2026-12-28T21:11:52"
 ---
 
 ## Discussed
@@ -36,11 +42,12 @@ modified: "2026-12-28T21:04:16"
 
 ## Open questions
 
-- This repository has no commits, so every figure `romyko measure` prints says it has no history. Nothing can be read from the measure until the work is committed.
+- The repository now has commits, so `romyko measure` has a sample. It still has no rates: one commit is one instant, so no activity has a span and nothing has stood for the thirty days the stability figures need. Time, not more commits, is what it wants.
 - Lead time counts a row written as closed in one edit as censored rather than fast. Most rows here are written that way.
 - `romyko rename` refused a closed row, but setting it back to open, renaming it and closing it again did the same thing with the tool's blessing. This minute was renamed through that hole. Settled under `activities/a-committed-name-stays.md`: the refusal now reads git rather than a status, so an activity a commit names keeps its name whatever the row says, and a closed row no commit names can be renamed, because nothing outside db/ cites it.
-- A force-push leaves the commit it replaced on the remote, reachable by its id until the host collects it. Deleting and recreating the repository is the only certain way, and it needs a scope the founder has not granted.
+- A force-push left the commit it replaced on the remote, reachable by its id; the probe that proved it is in the session. The founder granted the scope, the repository was deleted and recreated, and the same probe now answers "not our ref". It is public.
 - The gate could not tell an amendment of the first commit from the second commit after it. Both see the activity closed at HEAD and no HEAD~1, and the gate read both as closed before this commit, so the README's promise that the closing commit can be amended did not hold for the first one. Rewriting it named only the activity that did the rewriting. Settled under `activities/amend-the-first-commit.md`: a commit that is not there closed nothing, so a missing HEAD~1 now answers no. The second commit of a repository may name what the first one closed, which is the same window every other commit gets.
-- Five rules were assumed while building and are not the founder's yet. See `activities/settle-open-rules.md`.
+- The five rules assumed while building are settled, each as its own decision, under `activities/settle-open-rules.md`.
+- Four of those five carry no Why. A reason is never invented, and theirs were never stated; only the group rule had one on record, in the first session's minutes. The rules hold, but an agent meeting an edge case has the rule and no reason to read it by.
 - An agent can still edit a row out of proposed by hand, and `git commit --no-verify` skips both hooks. Both have a proposed activity.
 - The package is not published, so a project installs it from this folder.

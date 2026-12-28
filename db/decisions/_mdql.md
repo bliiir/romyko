@@ -54,4 +54,4 @@ rules:
 
 Every decision about the project. These are the rules. A decision is in force while it is closed and has no `Dropped` section.
 
-A changed decision is a new row with the old one in `upstream`. The old row gets a `Dropped` reason and its text is left alone. Why is left out when no reason was given.
+A changed decision is a new row with the old one in `upstream`. The old row gets a `Dropped` reason and its text is left alone. Why is left out when no reason was given, and holds who agreed and when they were asked. Decision is one paragraph: `romyko rules` prints the whole rule book one rule to a line.
